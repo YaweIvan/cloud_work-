@@ -148,7 +148,16 @@ class Database:
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         ''')
-        
+
+        # Locations table (required by dashboard + analyzer joins)
+        self.cursor.execute('''
+            CREATE TABLE IF NOT EXISTS locations (
+                location_id TEXT PRIMARY KEY,
+                city TEXT,
+                country_name TEXT
+            )
+        ''')
+
         # Companies table
         self.cursor.execute('''
             CREATE TABLE IF NOT EXISTS companies (
@@ -159,6 +168,7 @@ class Database:
         ''')
         
         # Patent-Inventor relationship
+
         self.cursor.execute('''
             CREATE TABLE IF NOT EXISTS patent_inventors (
                 patent_id TEXT,
@@ -180,13 +190,31 @@ class Database:
             )
         ''')
         
-        # Create indexes for performance
-        self.cursor.execute('CREATE INDEX IF NOT EXISTS idx_patents_year ON patents(year)')
-        self.cursor.execute('CREATE INDEX IF NOT EXISTS idx_patents_date ON patents(filing_date)')
-        self.cursor.execute('CREATE INDEX IF NOT EXISTS idx_inventors_country ON inventors(country)')
+        # Performance settings
+        self.cursor.execute('PRAGMA journal_mode = WAL')
+        self.cursor.execute('PRAGMA cache_size = -64000')
+        self.cursor.execute('PRAGMA synchronous = NORMAL')
+        
+        # Create comprehensive indexes for fast joins
+        indexes = [
+            'CREATE INDEX IF NOT EXISTS idx_patents_id ON patents(patent_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patents_year ON patents(year)',
+            'CREATE INDEX IF NOT EXISTS idx_patents_date ON patents(filing_date)',
+            'CREATE INDEX IF NOT EXISTS idx_inventors_id ON inventors(inventor_id)',
+            'CREATE INDEX IF NOT EXISTS idx_inventors_country ON inventors(country)',
+            'CREATE INDEX IF NOT EXISTS idx_companies_id ON companies(company_id)',
+            'CREATE INDEX IF NOT EXISTS idx_locations_id ON locations(location_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patent_inventors_patent ON patent_inventors(patent_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patent_inventors_inventor ON patent_inventors(inventor_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patent_companies_patent ON patent_companies(patent_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patent_companies_company ON patent_companies(company_id)',
+        ]
+        
+        for idx_query in indexes:
+            self.cursor.execute(idx_query)
         
         self.conn.commit()
-        print("[+] Database schema created")
+        print("[+] Database schema created with performance indexes")
     
     def insert_data(self, cleaned_data):
         """Insert cleaned data into database"""

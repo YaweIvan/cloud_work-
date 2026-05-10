@@ -12,17 +12,33 @@ class Analyzer:
         self.results = {}
     
     def run_all_queries(self):
-        """Run all required queries"""
-        print("\n--- Running SQL Queries ---")
+        """Run all required queries with timing info"""
+        import sys
+        import time
         
-        self.results['q1_top_inventors'] = self.q1_top_inventors()
-        self.results['q2_top_companies'] = self.q2_top_companies()
-        self.results['q3_top_countries'] = self.q3_top_countries()
-        self.results['q4_trends_over_time'] = self.q4_trends_over_time()
-        self.results['q5_join_query'] = self.q5_join_query()
-        self.results['q6_cte_query'] = self.q6_cte_query()
-        self.results['q7_ranking_query'] = self.q7_ranking_query()
+        print("\n--- Running SQL Queries (7 total) ---")
+        start_time = time.time()
         
+        queries = [
+            ('q1_top_inventors', self.q1_top_inventors, 'Top Inventors'),
+            ('q2_top_companies', self.q2_top_companies, 'Top Companies'),
+            ('q3_top_countries', self.q3_top_countries, 'Top Countries'),
+            ('q4_trends_over_time', self.q4_trends_over_time, 'Patent Trends'),
+            ('q5_join_query', self.q5_join_query, 'Complex Join'),
+            ('q6_cte_query', self.q6_cte_query, 'CTE Query'),
+            ('q7_ranking_query', self.q7_ranking_query, 'Rankings')
+        ]
+        
+        for i, (key, method, label) in enumerate(queries, 1):
+            query_start = time.time()
+            sys.stdout.write(f"  [{i}/7] Running {label}... ")
+            sys.stdout.flush()
+            self.results[key] = method()
+            query_time = time.time() - query_start
+            print(f"✓ ({query_time:.2f}s)")
+        
+        total_time = time.time() - start_time
+        print(f"[✓] All queries completed in {total_time:.2f}s")
         return self.results
     
     def q1_top_inventors(self):

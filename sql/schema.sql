@@ -40,3 +40,11 @@ CREATE TABLE patents (
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
 
+-- Performance Indexes
+CREATE INDEX IF NOT EXISTS idx_patent_inventors_patent_id ON patent_inventors(patent_id);
+CREATE INDEX IF NOT EXISTS idx_patent_inventors_inventor_id ON patent_inventors(inventor_id);
+CREATE INDEX IF NOT EXISTS idx_patent_companies_patent_id ON patent_companies(patent_id);
+CREATE INDEX IF NOT EXISTS idx_patent_companies_company_id ON patent_companies(company_id);
+CREATE INDEX IF NOT EXISTS idx_inventors_country ON inventors(country);
+CREATE INDEX IF NOT EXISTS idx_patents_year ON patents(year);
+
